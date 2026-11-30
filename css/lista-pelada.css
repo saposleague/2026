@@ -1015,7 +1015,7 @@ body {
         grid-template-columns: repeat(2, 1fr) !important;
         grid-template-rows: repeat(2, 1fr) !important;
         max-width: 100% !important;
-        margin: 0 1rem 2rem 1rem !important;
+        margin: 0 auto 2rem !important;
         border-radius: 12px !important;
         border-width: 2px !important;
         gap: 0.75rem !important;
@@ -1059,7 +1059,7 @@ body {
     .teams-grid,
     #teams-container {
         gap: 0.5rem !important;
-        margin: 0 0.5rem 1.5rem 0.5rem !important;
+        margin: 0 auto 1.5rem !important;
     }
     
     .teams-grid .team-card,
@@ -3084,9 +3084,11 @@ body {
         height: auto !important;
         min-height: auto !important;
         max-height: none !important;
-        width: 350px !important;
-        min-width: 350px !important;
+        width: min(100%, 350px) !important;
+        min-width: 0 !important;
         max-width: 350px !important;
+        justify-self: center !important;
+        align-self: center !important;
     }
 }
 
