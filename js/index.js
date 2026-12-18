@@ -180,7 +180,9 @@ async function carregarTimesEmTempoReal() {
     console.log("Times atualizados (tempo real):", times.length);
     // Após atualizar os times, recarrega as rodadas para garantir a consistência
     // e recalcula a tabela (se já houver rodadas carregadas)
-    if (rodadas.length > 0) {
+    if (faseAtual === 'final') {
+      mostrarFinal();
+    } else if (rodadas.length > 0) {
       atualizarTabela();
       mostrarRodada(); // Re-renderiza a rodada atual com os novos dados de times
     }
@@ -461,6 +463,20 @@ function mostrarFinal() {
     console.error("Container 'lista-jogos' não encontrado!");
     return;
   }
+
+  if (campeoes.fase1 && campeoes.fase1 === campeoes.fase2) {
+    const campeao = times.find(t => t.id === campeoes.fase1);
+    const nome = escapeHtml(campeao?.nome || 'Campeão');
+    const icone = safeHttpUrl(campeao?.iconeURL, './images/favicon.png');
+    container.innerHTML = `
+      <div class="final-wrapper"><div class="jogo-final-preview">
+        <div class="final-badge">🏆 CAMPEÃO DA SAPOS LEAGUE</div>
+        <div class="jogo-conteudo alinhado"><div class="time"><img src="${icone}" alt="${nome}" class="icone-time">
+          <span class="nome-time">${nome}</span></div></div>
+        <p>Campeão das duas fases — sem necessidade de final.</p>
+      </div></div>`;
+    return;
+  }
   
   // Verifica se há jogo cadastrado na final
   const temJogoCadastrado = rodadas.length > 0 && rodadas[0].jogos.length > 0;
@@ -487,9 +503,9 @@ function mostrarFinal() {
     
     container.innerHTML = `
       <div class="final-wrapper">
-        <div class="jogo-final">
+        <div class="jogo-final-preview">
           <div class="final-badge">GRANDE FINAL</div>
-          <div class="jogo-cabecalho">${dataFormatada} • ${escapeHtml(jogo.hora)}</div>
+          <div class="jogo-cabecalho">${dataFormatada} • ${escapeHtml(jogo.hora || 'Horário não definido')}</div>
           <div class="jogo-conteudo alinhado">
             <div class="time">
               <img src="${iconeA}" alt="${nomeA}" class="icone-time">

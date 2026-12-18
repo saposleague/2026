@@ -15,6 +15,7 @@ requireAuth();
 
 let nomesTimes = {};
 let timesDisponiveis = [];
+let campeoesDefinidos = {};
 let rodadasCarregadas = [];
 let paginaAtual = 1;
 const porPagina = 5;
@@ -71,6 +72,10 @@ function atualizarSelectsPartida() {
   const timesDaFase = filtrarTimesPorFase(timesDisponiveis, faseAtual);
   preencherSelect(document.getElementById("timeA"), timesDaFase, 'Selecione um time');
   preencherSelect(document.getElementById("timeB"), timesDaFase, 'Selecione um time');
+  if (faseAtual === 'final') {
+    document.getElementById("timeA").value = campeoesDefinidos.fase1 || '';
+    document.getElementById("timeB").value = campeoesDefinidos.fase2 || '';
+  }
 }
 
 async function carregarCampeoesDefinidos() {
@@ -80,6 +85,7 @@ async function carregarCampeoesDefinidos() {
     
     if (docSnap.exists()) {
       const campeoes = docSnap.data();
+      campeoesDefinidos = campeoes;
       
       if (campeoes.fase1) {
         document.getElementById("campeao-fase1").value = campeoes.fase1;
@@ -91,6 +97,7 @@ async function carregarCampeoesDefinidos() {
       
       console.log("Campeões carregados:", campeoes);
     }
+    if (faseAtual === 'final') atualizarSelectsPartida();
   } catch (error) {
     console.error("Erro ao carregar campeões:", error);
   }
@@ -118,6 +125,7 @@ async function salvarCampeoes() {
     }
     
     await setDoc(docRef, dados, { merge: true });
+    Object.assign(campeoesDefinidos, dados);
     
     let mensagem = "Campeões salvos com sucesso!\n\n";
     if (campeaoFase1) {
@@ -152,6 +160,21 @@ async function sugerirRodada() {
 }
 
 async function salvarJogo() {
+  if (faseAtual === 'final') {
+    const { fase1, fase2 } = campeoesDefinidos;
+    if (!fase1 || !fase2) {
+      mostrarMensagem('Defina e salve os campeões das duas fases antes de cadastrar a final.');
+      return;
+    }
+    if (fase1 === fase2) {
+      mostrarMensagem('O mesmo time venceu as duas fases e é campeão direto. Não é necessária uma final.');
+      return;
+    }
+    if (document.getElementById('timeA').value !== fase1 || document.getElementById('timeB').value !== fase2) {
+      mostrarMensagem('A final deve ser disputada pelos campeões da primeira e da segunda fase.');
+      return;
+    }
+  }
   const rodadaNumForm = parseInt(document.getElementById("rodada").value);
   const data = document.getElementById("data").value;
   const hora = document.getElementById("hora").value;
@@ -295,6 +318,7 @@ async function salvarJogo() {
   document.getElementById("golsA").value = '';
   document.getElementById("timeB").value = '';
   document.getElementById("golsB").value = '';
+  if (faseAtual === 'final') atualizarSelectsPartida();
   sugerirRodada();
 
   // Recarregar rodadas no popup, caso esteja aberto
@@ -322,6 +346,14 @@ window.alert = function(mensagem) {
 };
 
 async function abrirPopup() {
+  const popup = document.getElementById("rodadas-popup");
+  const container = document.getElementById("lista-rodadas");
+  document.body.classList.add('modal-open');
+  popup.style.display = "flex";
+  container.textContent = 'Carregando histórico...';
+  document.querySelector('#rodadas-popup .paginacao').style.display = 'none';
+
+  try {
   if (Object.keys(nomesTimes).length === 0) await carregarTimes();
 
   // Define a coleção baseada na fase
@@ -338,10 +370,18 @@ async function abrirPopup() {
   rodadasCarregadas.sort((a, b) => a.numero - b.numero);
   paginaAtual = 1;
   atualizarPopup();
-  
-  // Bloquear interação com a página de fundo
-  document.body.classList.add('modal-open');
-  document.getElementById("rodadas-popup").style.display = "flex";
+  document.querySelector('#rodadas-popup .paginacao').style.display = '';
+  } catch (error) {
+    console.error('Erro ao carregar histórico:', error);
+    container.textContent = 'Não foi possível carregar o histórico. Verifique sua conexão e tente novamente.';
+    const tentarNovamente = document.createElement('button');
+    tentarNovamente.type = 'button';
+    tentarNovamente.className = 'sp-btn sp-btn-blue';
+    tentarNovamente.textContent = 'Tentar novamente';
+    tentarNovamente.addEventListener('click', abrirPopup);
+    container.appendChild(document.createElement('br'));
+    container.appendChild(tentarNovamente);
+  }
 }
 
 function atualizarPopup() {
@@ -484,6 +524,11 @@ document.addEventListener('DOMContentLoaded', () => {
             faseAtual = e.target.value;
             console.log("Fase alterada para:", faseAtual);
             atualizarSelectsPartida();
+            if (faseAtual === 'final') {
+                const { fase1, fase2 } = campeoesDefinidos;
+                if (!fase1 || !fase2) mostrarMensagem('Defina e salve os campeões das duas fases para preencher a final.');
+                else if (fase1 === fase2) mostrarMensagem('O mesmo time venceu as duas fases e é campeão direto. Não é necessária uma final.');
+            }
             
             // Alterna entre formulário de partida e formulário de campeões
             const formPartida = document.getElementById("form-partida");
