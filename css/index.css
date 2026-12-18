@@ -569,8 +569,7 @@ tr:nth-child(even) {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40px 20px;
-  min-height: 400px;
+  padding: 0;
   width: 100%;
   box-sizing: border-box;
 }
@@ -580,7 +579,7 @@ tr:nth-child(even) {
   color: var(--text-dark);
   border-radius: 16px;
   box-shadow: 0 4px 12px var(--shadow-medium);
-  padding: 30px;
+  padding: 28px;
   max-width: 600px;
   width: 100%;
   text-align: center;
@@ -588,6 +587,36 @@ tr:nth-child(even) {
   box-sizing: border-box;
   margin: 0 auto;
   overflow: hidden;
+}
+
+.final-layout .jogos {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.final-badge {
+  color: #207338;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  margin-bottom: 16px;
+}
+
+body.dark-mode .final-badge { color: #86efac; }
+
+.jogo-final-preview .jogo-cabecalho {
+  font-size: .9rem;
+  margin-bottom: 20px;
+}
+
+.jogo-final-preview .icone-time {
+  width: 72px;
+  height: 72px;
+}
+
+.jogo-final-preview .placar {
+  font-size: 1.5rem;
 }
 
 .final-titulo {
@@ -676,13 +705,12 @@ tr:nth-child(even) {
   }
   
   .final-wrapper {
-    padding: 20px 5px;
-    min-height: 300px;
+    padding: 0;
   }
   
   .jogo-final-preview {
-    padding: 20px;
-    max-width: 98%;
+    padding: 24px 16px;
+    max-width: 100%;
   }
   
   .final-titulo {
